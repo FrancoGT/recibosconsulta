@@ -121,14 +121,14 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 
 ## Contenedores y Visual Studio
 
-El Dockerfile y `DockerDefaultTargetOS` usan Linux para ser compatibles con WSL Containers (`wslc`) y motores Docker Linux. Una imagen `nanoserver-ltsc2022` es de Windows; intentar usarla con `wslc` produce `operating system is not supported` y puede aparecer como `E_FAIL` al preparar el contenedor en Visual Studio.
+El `Dockerfile` (en la raíz del repositorio) y `DockerDefaultTargetOS` usan Linux para ser compatibles con WSL Containers (`wslc`) y motores Docker Linux. Una imagen `nanoserver-ltsc2022` es de Windows; intentar usarla con `wslc` produce `operating system is not supported` y puede aparecer como `E_FAIL` al preparar el contenedor en Visual Studio.
 
 Después de actualizar los archivos, detener la depuración, recargar el proyecto y volver a ejecutar el perfil **Container (Dockerfile)**. No hace falta reinstalar WSL por este mensaje. Las fases de compilación usan `$BUILD_CONFIGURATION`, la sintaxis del shell Linux.
 
 Desde la raíz, para compilar la imagen completa con WSL Containers:
 
 ```powershell
-wslc build -f recibosconsulta/Dockerfile -t recibosconsulta:local .
+wslc build -t recibosconsulta:local .
 ```
 
 ### Ejecutar con Docker sin depender de Visual Studio
@@ -137,7 +137,7 @@ Con Docker Desktop iniciado y en modo Linux, abrir PowerShell en la raíz del re
 
 ```powershell
 cd C:\Users\LENOVO\source\repos\recibosconsulta
-docker build -f recibosconsulta/Dockerfile --target final -t recibosconsulta:local .
+docker build --target final -t recibosconsulta:local .
 ```
 
 Si la compilación termina correctamente, iniciar el servicio:
