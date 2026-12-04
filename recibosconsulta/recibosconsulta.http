@@ -1,0 +1,7 @@
+﻿@recibosconsulta_HostAddress = http://localhost:8083
+
+POST {{recibosconsulta_HostAddress}}/api_siat_prueba/ConsultasWeb/reciboXConcepto?id_tupa=2372&numero_recibo=9000001
+Accept: application/json
+
+###
+
