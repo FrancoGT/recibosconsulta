@@ -169,9 +169,3 @@ public sealed class LocalReciboRepository : IReciboRepository
         return Task.FromResult(result);
     }
 }
-
-public sealed class UnconfiguredReciboRepository : IReciboRepository
-{
-    public Task<IReadOnlyList<Recibo>> FindAsync(int idTupa, string numeroRecibo, CancellationToken cancellationToken)
-        => throw new InvalidOperationException("Fuente institucional no configurada.");
-}

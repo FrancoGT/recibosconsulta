@@ -15,7 +15,7 @@ dotnet build recibosconsulta.slnx --no-restore
 dotnet run --project recibosconsulta --no-launch-profile -- --environment Local --urls http://localhost:8083
 ```
 
-El entorno `Local` registra un repositorio en memoria, inmutable, con 12 recibos ficticios, tres por cada TUPA. No necesita motor de base de datos, variables de conexión ni migraciones. La configuración complementaria está en `appsettings.Local.json`. También puede seleccionarse con `ASPNETCORE_ENVIRONMENT=Local`; `--no-launch-profile` evita que los perfiles de Visual Studio sobrescriban el entorno o el puerto. Fuera de Local se conserva la redirección HTTPS existente. No hay autenticación configurada para esta ruta.
+El servicio usa en **todos los entornos** (Local, Production/Render, etc.) un repositorio en memoria, inmutable, con recibos ficticios (`9000001`–`9000100` y `9100001`–`9100010`). No necesita motor de base de datos, variables de conexión ni migraciones. La configuración complementaria está en `appsettings.Local.json`. También puede seleccionarse con `ASPNETCORE_ENVIRONMENT=Local`; `--no-launch-profile` evita que los perfiles de Visual Studio sobrescriban el entorno o el puerto. Fuera de Local se conserva la redirección HTTPS existente. No hay autenticación configurada para esta ruta.
 
 ## Contrato HTTP
 
@@ -24,7 +24,7 @@ El entorno `Local` registra un repositorio en memoria, inmutable, con 12 recibos
 | Parámetro | Ubicación | Tipo | Obligatorio | Ejemplo |
 | --- | --- | --- | --- | --- |
 | `id_tupa` | URL / query | Entero positivo de 32 bits (1–2147483647) | Sí | `2372` |
-| `numero_recibo` | URL / query | Cadena no vacía de dígitos ASCII `0`–`9` | Sí | `9000001` o `0000123` |
+| `numero_recibo` | URL / query | Cadena no vacía de dígitos ASCII `0`–`9` | Sí | `9000001` |
 
 La ruta se publica con la grafía indicada. En ASP.NET Core el enrutamiento también acepta diferencias de mayúsculas. No se requiere cuerpo ni `Content-Type` en la solicitud. Se conserva el número de recibo como texto, sin recortarlo ni convertirlo a entero. Los parámetros repetidos se rechazan. La operación no escribe datos, aunque utiliza POST.
 
@@ -67,11 +67,11 @@ Todas las respuestas de consulta siguientes tienen `Content-Type: application/js
 }
 ```
 
-`fecha_hora` usa `DateOnly` y se serializa como `YYYY-MM-DD`; `importe_total` es un número JSON respaldado por `decimal`. Para verificar los ceros iniciales, consultar `id_tupa=2372&numero_recibo=0000123`: devuelve ese mismo texto, importe `12.50`, nombre `PERSONA FICTICIA` y descripción `CONCEPTO DE PRUEBA`.
+`fecha_hora` usa `DateOnly` y se serializa como `YYYY-MM-DD`; `importe_total` es un número JSON respaldado por `decimal`.
 
 ### Sin coincidencias: HTTP 200
 
-Ejemplo: `id_tupa=3243&numero_recibo=9000001`. Un recibo de otro TUPA no coincide. Tampoco `123` coincide con `0000123`.
+Ejemplo: `id_tupa=3243&numero_recibo=9000001`. Un recibo de otro TUPA no coincide. El número se compara como texto exacto: `123` no coincide con `0000123`.
 
 ```json
 {"status":"true","mensaje":"No se encontraron recibos","dato":[],"codigo":1}
@@ -97,7 +97,7 @@ Si falta `numero_recibo`, está vacío o contiene caracteres distintos de dígit
 {"status":"false","mensaje":"Ocurrió un error al consultar los recibos","dato":[],"codigo":0}
 ```
 
-Internamente se registra el tipo técnico de excepción y el identificador de traza. Se omiten mensajes del proveedor, parámetros, credenciales y datos personales. Fuera del entorno Local, una consulta válida produce este error porque todavía no existe conexión institucional; no se sirven datos ficticios en producción.
+Internamente se registra el tipo técnico de excepción y el identificador de traza. Se omiten mensajes del proveedor, parámetros, credenciales y datos personales.
 
 El registro usa consola y conserva los niveles configurados; no requiere permisos del registro de eventos de Windows.
 
@@ -107,9 +107,9 @@ El registro usa consola y conserva los niveles configurados; no requiere permiso
 dotnet run --project recibosconsulta.IntegrationTests
 ```
 
-Verificación realizada en este entorno: `dotnet run --project recibosconsulta.IntegrationTests -c Integration --no-restore`, con **14 pruebas aprobadas**. La restauración se realizó desde la caché local de NuGet debido a restricciones de red. El aviso de puerto HTTPS durante la prueba de producción es esperado: esa prueba usa HTTP de loopback sin configurar un puerto HTTPS.
+Verificación realizada en este entorno: `dotnet run --project recibosconsulta.IntegrationTests -c Integration --no-restore`, con **13 pruebas aprobadas**. La restauración se realizó desde la caché local de NuGet debido a restricciones de red. El aviso de puerto HTTPS durante la prueba de producción es esperado: esa prueba usa HTTP de loopback sin configurar un puerto HTTPS.
 
-Es un ejecutor de integración autocontenido, sin paquetes de pruebas adicionales. Devuelve código de salida distinto de cero si falla una aserción. Compila el servicio, inicia Kestrel en el mismo proceso con puertos libres de loopback y envía POST reales con cuerpo vacío. Verifica éxito, nombres y tipos JSON, fecha e importe, ceros iniciales, TUPA distinto, número inexistente, validación de ambos parámetros, parámetros repetidos y el HTTP 500 fuera de Local. Detiene los servidores al terminar. Se ejecuta con `dotnet run`, no con `dotnet test`.
+Es un ejecutor de integración autocontenido, sin paquetes de pruebas adicionales. Devuelve código de salida distinto de cero si falla una aserción. Compila el servicio, inicia Kestrel en el mismo proceso con puertos libres de loopback y envía POST reales con cuerpo vacío. Verifica éxito, nombres y tipos JSON, fecha e importe, TUPA distinto, número inexistente, validación de ambos parámetros, parámetros repetidos y que el entorno Production también sirve los datos estáticos. Detiene los servidores al terminar. Se ejecuta con `dotnet run`, no con `dotnet test`.
 
 Si el entorno restringe la escritura en el directorio personal de .NET, puede configurar en PowerShell antes de los comandos:
 
@@ -212,5 +212,5 @@ Se separaron controlador (`Controllers/RecibosController.cs`), lógica (`Service
 
 Para implementar el adaptador real faltan: motor y versión de la base de datos, servidor/puerto y nombre de base, esquema/tablas o vista/procedimiento autorizado, columnas y relaciones TUPA–recibo, tipos y reglas de estados/fechas/nulos, tratamiento de duplicados, mecanismo de autenticación, permisos de solo lectura y requisitos de red/TLS. El número debe almacenarse/consultarse como texto para conservar sus ceros.
 
-El adaptador real deberá implementar `IReciboRepository`, filtrar por **ambos** parámetros con comandos parametrizados del proveedor y sustituir `UnconfiguredReciboRepository` en la inyección de dependencias. No hay variables de conexión activas ni se incluye un proveedor SQL sin conocer el motor. Una futura configuración podría usar `ConnectionStrings__Institucional` mediante variables de entorno o un gestor de secretos, con un valor ficticio como `Server=servidor-ejemplo;Database=base-ejemplo;...`; esa clave todavía no es consumida por el servicio. No colocar credenciales en archivos versionados.
+El adaptador real deberá implementar `IReciboRepository`, filtrar por **ambos** parámetros con comandos parametrizados del proveedor y sustituir `LocalReciboRepository` en la inyección de dependencias (`Program.cs`). No hay variables de conexión activas ni se incluye un proveedor SQL sin conocer el motor. Una futura configuración podría usar `ConnectionStrings__Institucional` mediante variables de entorno o un gestor de secretos, con un valor ficticio como `Server=servidor-ejemplo;Database=base-ejemplo;...`; esa clave todavía no es consumida por el servicio. No colocar credenciales en archivos versionados.
 

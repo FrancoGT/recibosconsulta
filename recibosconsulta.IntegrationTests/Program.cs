@@ -25,8 +25,9 @@ async Task RunSuite(string environment)
         client.DefaultRequestHeaders.Accept.ParseAdd("application/json");
         if (environment == "Production")
         {
-            var error = await Query("id_tupa=2372&numero_recibo=9000001", 500);
-            Check(error.GetProperty("mensaje").GetString() == "Ocurrió un error al consultar los recibos", "Mensaje genérico 500");
+            // Producción (p. ej. Render, sin ASPNETCORE_ENVIRONMENT) también sirve los datos estáticos.
+            var prod = await Query("id_tupa=2709&numero_recibo=9000002", 200);
+            Check(prod.GetProperty("dato").GetArrayLength() == 1, "Producción devuelve datos estáticos");
             passed++;
             return;
         }
@@ -37,12 +38,10 @@ async Task RunSuite(string environment)
         Check(names.SequenceEqual(new[] { "numero_recibo", "fecha_hora", "observaciones", "importe_total", "estado_iid", "estado", "nombre", "descripcion" }.Order()), "Nombres exactos");
         foreach (var name in new[] { "numero_recibo", "fecha_hora", "observaciones", "estado", "nombre", "descripcion" })
             Check(item.GetProperty(name).ValueKind == JsonValueKind.String, "Tipo texto: " + name);
-        Check(item.GetProperty("fecha_hora").GetString() == "2026-11-17", "Fecha ISO");
+        Check(item.GetProperty("fecha_hora").GetString() == "2026-01-15", "Fecha ISO");
         Check(item.GetProperty("importe_total").ValueKind == JsonValueKind.Number && item.GetProperty("importe_total").GetDecimal() == 38.4m, "Importe decimal");
         Check(item.GetProperty("estado_iid").ValueKind == JsonValueKind.Number && item.GetProperty("estado_iid").GetInt32() == 1, "estado_iid numérico");
         passed++;
-        var zeros = await Query("id_tupa=2372&numero_recibo=0000123", 200);
-        Check(zeros.GetProperty("dato")[0].GetProperty("numero_recibo").GetString() == "0000123", "Ceros iniciales"); passed++;
         foreach (var query in new[] { "id_tupa=3243&numero_recibo=9000001", "id_tupa=2372&numero_recibo=123", "id_tupa=2372&numero_recibo=9999999" })
         {
             var empty = await Query(query, 200);

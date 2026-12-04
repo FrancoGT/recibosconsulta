@@ -11,10 +11,8 @@ public static class ServiceHost
         // Consola funciona también en contenedores y cuentas sin permisos de Windows Event Log.
         builder.Logging.ClearProviders();
         builder.Logging.AddConsole();
-        if (builder.Environment.IsEnvironment("Local"))
-            builder.Services.AddSingleton<IReciboRepository, LocalReciboRepository>();
-        else
-            builder.Services.AddSingleton<IReciboRepository, UnconfiguredReciboRepository>();
+        // Datos estáticos en todos los entornos (Local, Render/Production, etc.).
+        builder.Services.AddSingleton<IReciboRepository, LocalReciboRepository>();
         builder.Services.AddScoped<ReciboService>();
         builder.Services.AddControllers().AddApplicationPart(typeof(ServiceHost).Assembly);
         builder.Services.AddOpenApi();
