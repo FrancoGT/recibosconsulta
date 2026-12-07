@@ -15,7 +15,7 @@ dotnet build recibosconsulta.slnx --no-restore
 dotnet run --project recibosconsulta --no-launch-profile -- --environment Local --urls http://localhost:8083
 ```
 
-El servicio usa en **todos los entornos** (Local, Production/Render, etc.) un repositorio en memoria, inmutable, con recibos ficticios (`9000001`–`9000100` y `9100001`–`9100010`). No necesita motor de base de datos, variables de conexión ni migraciones. La configuración complementaria está en `appsettings.Local.json`. También puede seleccionarse con `ASPNETCORE_ENVIRONMENT=Local`; `--no-launch-profile` evita que los perfiles de Visual Studio sobrescriban el entorno o el puerto. Fuera de Local se conserva la redirección HTTPS existente. No hay autenticación configurada para esta ruta.
+El servicio usa en **todos los entornos** (Local, Production/Render, etc.) un repositorio en memoria, inmutable, con recibos ficticios (`9000001`–`9000100` y `9100001`–`9100012`). No necesita motor de base de datos, variables de conexión ni migraciones. La configuración complementaria está en `appsettings.Local.json`. También puede seleccionarse con `ASPNETCORE_ENVIRONMENT=Local`; `--no-launch-profile` evita que los perfiles de Visual Studio sobrescriban el entorno o el puerto. Fuera de Local se conserva la redirección HTTPS existente. No hay autenticación configurada para esta ruta.
 
 ## Contrato HTTP
 

@@ -157,6 +157,8 @@ public sealed class LocalReciboRepository : IReciboRepository
         R("9100008", 2026, 12,  5, Tramite.EvaluacionPractica, Categoria.BIIB, "73445566", "PAREDES LAURA MILAGROS DEL PILAR", "PAGO EVALUACION PRACTICA (3 INTENTOS) CATEGORIA B-IIB"), // Exp. 000001095
         R("9100009", 2026, 12,  3, Tramite.EvaluacionTeorica,  Categoria.BIIC, "76778899", "VILCA MEDINA PEDRO PABLO", "PAGO EVALUACION TEORICA (3 INTENTOS) CATEGORIA B-IIC"), // Exp. 000001098
         R("9100010", 2026, 12,  9, Tramite.EvaluacionPractica, Categoria.BIIC, "76778899", "VILCA MEDINA PEDRO PABLO", "PAGO EVALUACION PRACTICA (3 INTENTOS) CATEGORIA B-IIC"), // Exp. 000001098
+        R("9100011", 2026,  3, 12, Tramite.EvaluacionTeorica,  Categoria.BIIB, "71589642", "PAREDES VILCA ANA SOFIA", "PAGO EVALUACION TEORICA (3 INTENTOS) CATEGORIA B-IIB"), // Exp. 000001004
+        R("9100012", 2026,  3, 19, Tramite.EvaluacionPractica, Categoria.BIIB, "71589642", "PAREDES VILCA ANA SOFIA", "PAGO EVALUACION PRACTICA (3 INTENTOS) CATEGORIA B-IIB"), // Exp. 000001004
     ];
 
     public Task<IReadOnlyList<Recibo>> FindAsync(int idTupa, string numeroRecibo, CancellationToken cancellationToken)
