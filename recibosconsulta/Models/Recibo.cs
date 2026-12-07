@@ -11,6 +11,12 @@ public sealed record Recibo(
     [property: JsonPropertyName("nombre")] string Nombre,
     [property: JsonPropertyName("descripcion")] string Descripcion);
 
+// Fila del listado general: recibo + TUPA al que pertenece.
+public sealed record ReciboListado(
+    [property: JsonPropertyName("id_tupa")] int IdTupa,
+    [property: JsonPropertyName("tramite")] string Tramite,
+    [property: JsonPropertyName("recibo")] Recibo Recibo);
+
 public sealed record ConsultaResponse(
     [property: JsonPropertyName("status")] string Status,
     [property: JsonPropertyName("mensaje")] string Mensaje,

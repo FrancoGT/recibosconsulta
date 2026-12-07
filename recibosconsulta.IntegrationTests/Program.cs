@@ -57,6 +57,28 @@ async Task RunSuite(string environment)
             Check(bad.GetProperty("mensaje").GetString()!.Contains(parameter), "Identifica parámetro"); passed++;
         }
 
+        // Listado completo (JSON) y página HTML /recibos.
+        using (var list = await client.GetAsync("/api_siat_prueba/ConsultasWeb/recibos"))
+        {
+            Check((int)list.StatusCode == 200, "Listado HTTP 200");
+            using var json = JsonDocument.Parse(await list.Content.ReadAsStringAsync());
+            var rows = json.RootElement;
+            Check(rows.ValueKind == JsonValueKind.Array && rows.GetArrayLength() > 0, "Listado con datos");
+            var first = rows[0];
+            Check(first.GetProperty("id_tupa").GetInt32() == 2372 && first.GetProperty("recibo").GetProperty("numero_recibo").GetString() == "9000001", "Listado ordenado con TUPA");
+            passed++;
+        }
+        using (var page = await client.GetAsync("/recibos"))
+        {
+            Check((int)page.StatusCode == 200 && page.Content.Headers.ContentType?.MediaType == "text/html", "Página /recibos");
+            Check((await page.Content.ReadAsStringAsync()).Contains("tabla-recibos"), "Página contiene la tabla");
+            passed++;
+        }
+        using (var css = await client.GetAsync("/assets/css/style.css"))
+        {
+            Check((int)css.StatusCode == 200, "Recursos estáticos de la plantilla"); passed++;
+        }
+
         async Task<JsonElement> Query(string query, int expected)
         {
             // Sin Content: cuerpo vacío, parámetros exclusivamente en la URL.

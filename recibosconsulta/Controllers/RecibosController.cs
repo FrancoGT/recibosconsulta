@@ -8,6 +8,12 @@ namespace recibosconsulta.Controllers;
 [Route("api_siat_prueba/ConsultasWeb")]
 public sealed class RecibosController(ReciboService service, ILogger<RecibosController> logger) : ControllerBase
 {
+    // Listado completo usado por la página /recibos.
+    [HttpGet("recibos")]
+    [Produces("application/json")]
+    public async Task<ActionResult<IReadOnlyList<ReciboListado>>> Listar(CancellationToken cancellationToken) =>
+        Ok(await service.ListarAsync(cancellationToken));
+
     [HttpPost("reciboXConcepto")]
     [Produces("application/json")]
     public async Task<ActionResult<ConsultaResponse>> Consultar(CancellationToken cancellationToken)

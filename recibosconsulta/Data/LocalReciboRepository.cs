@@ -168,4 +168,24 @@ public sealed class LocalReciboRepository : IReciboRepository
             .ToArray();
         return Task.FromResult(result);
     }
+
+    private static readonly IReadOnlyDictionary<int, string> NombresTramite = new Dictionary<int, string>
+    {
+        [2372] = "Licencia nueva B-IIB",
+        [3243] = "Licencia nueva B-IIC",
+        [2695] = "Duplicado",
+        [2709] = "Revalidación",
+        [2801] = "Evaluación teórica",
+        [2802] = "Evaluación práctica",
+    };
+
+    public Task<IReadOnlyList<ReciboListado>> ListAsync(CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        IReadOnlyList<ReciboListado> result = Datos
+            .OrderBy(x => x.Recibo.NumeroRecibo, StringComparer.Ordinal)
+            .Select(x => new ReciboListado(x.Tupa, NombresTramite.GetValueOrDefault(x.Tupa, "-"), x.Recibo))
+            .ToArray();
+        return Task.FromResult(result);
+    }
 }

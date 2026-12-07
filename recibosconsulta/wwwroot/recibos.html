@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Listado de recibos - Consulta de Recibos</title>
+
+  <link href="/assets/img/favicon.png" rel="icon">
+  <link href="/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <link href="https://fonts.gstatic.com" rel="preconnect">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700|Nunito:300,400,600,700|Poppins:300,400,500,600,700" rel="stylesheet">
+
+  <link href="/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="/assets/vendor/simple-datatables/style.css" rel="stylesheet">
+  <link href="/assets/css/style.css" rel="stylesheet">
+  <style>
+    .info-card h6 { font-size: 26px; }
+    .datatable td, .datatable th { vertical-align: middle; font-size: 14px; }
+    .monto { text-align: right; white-space: nowrap; }
+  </style>
+</head>
+
+<body>
+
+  <!-- ======= Header ======= -->
+  <header id="header" class="header fixed-top d-flex align-items-center">
+    <div class="d-flex align-items-center justify-content-between">
+      <a href="/recibos" class="logo d-flex align-items-center">
+        <img src="/assets/img/logo.png" alt="">
+        <span class="d-none d-lg-block">Recibos</span>
+      </a>
+      <i class="bi bi-list toggle-sidebar-btn"></i>
+    </div>
+  </header>
+
+  <!-- ======= Sidebar ======= -->
+  <aside id="sidebar" class="sidebar">
+    <ul class="sidebar-nav" id="sidebar-nav">
+      <li class="nav-heading">Consultas</li>
+      <li class="nav-item">
+        <a class="nav-link" href="/recibos">
+          <i class="bi bi-receipt"></i>
+          <span>Listado de recibos</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link collapsed" href="/api_siat_prueba/ConsultasWeb/recibos" target="_blank">
+          <i class="bi bi-filetype-json"></i>
+          <span>Recibos (JSON)</span>
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <main id="main" class="main">
+
+    <div class="pagetitle">
+      <h1>Listado de recibos</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="/recibos">Inicio</a></li>
+          <li class="breadcrumb-item active">Recibos</li>
+        </ol>
+      </nav>
+    </div>
+
+    <section class="section dashboard">
+      <div class="row">
+        <div class="col-md-4">
+          <div class="card info-card sales-card">
+            <div class="card-body">
+              <h5 class="card-title">Recibos <span>| total</span></h5>
+              <div class="d-flex align-items-center">
+                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                  <i class="bi bi-receipt"></i>
+                </div>
+                <div class="ps-3"><h6 id="kpi-total">-</h6></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card info-card revenue-card">
+            <div class="card-body">
+              <h5 class="card-title">Importe <span>| total</span></h5>
+              <div class="d-flex align-items-center">
+                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                  <i class="bi bi-currency-dollar"></i>
+                </div>
+                <div class="ps-3"><h6 id="kpi-importe">-</h6></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card info-card customers-card">
+            <div class="card-body">
+              <h5 class="card-title">Administrados <span>| DNI únicos</span></h5>
+              <div class="d-flex align-items-center">
+                <div class="card-icon rounded-circle d-flex align-items-center justify-content-center">
+                  <i class="bi bi-people"></i>
+                </div>
+                <div class="ps-3"><h6 id="kpi-personas">-</h6></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-lg-12">
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">Recibos registrados</h5>
+              <div id="estado" class="text-muted small mb-2">Cargando recibos…</div>
+              <table class="table table-striped" id="tabla-recibos">
+                <thead>
+                  <tr>
+                    <th scope="col">N° recibo</th>
+                    <th scope="col">Fecha</th>
+                    <th scope="col">TUPA</th>
+                    <th scope="col">Trámite</th>
+                    <th scope="col">DNI</th>
+                    <th scope="col">Nombre</th>
+                    <th scope="col">Concepto</th>
+                    <th scope="col">Cant.</th>
+                    <th scope="col">Importe</th>
+                    <th scope="col">Estado</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="footer" class="footer">
+    <div class="copyright">Consulta de recibos</div>
+    <div class="credits">Diseño basado en <a href="https://bootstrapmade.com/">BootstrapMade</a> NiceAdmin</div>
+  </footer>
+
+  <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+
+  <script src="/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/assets/vendor/simple-datatables/simple-datatables.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      // Comportamiento de la plantilla: menú lateral y botón "volver arriba".
+      document.querySelector('.toggle-sidebar-btn')
+        .addEventListener('click', () => document.body.classList.toggle('toggle-sidebar'));
+      const backtotop = document.querySelector('.back-to-top');
+      const toggleBacktotop = () => backtotop.classList.toggle('active', window.scrollY > 100);
+      window.addEventListener('load', toggleBacktotop);
+      document.addEventListener('scroll', toggleBacktotop);
+
+      const soles = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN' });
+      const fecha = iso => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+      const celda = (texto, clase) => {
+        const td = document.createElement('td');
+        td.textContent = texto;
+        if (clase) td.className = clase;
+        return td;
+      };
+
+      fetch('/api_siat_prueba/ConsultasWeb/recibos', { headers: { Accept: 'application/json' } })
+        .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(filas => {
+          const tbody = document.querySelector('#tabla-recibos tbody');
+          let importe = 0;
+          const dnis = new Set();
+          for (const { id_tupa, tramite, recibo } of filas) {
+            importe += recibo.importe_total;
+            dnis.add(recibo.observaciones);
+            const tr = document.createElement('tr');
+            const estado = document.createElement('td');
+            const badge = document.createElement('span');
+            badge.className = 'badge ' + (recibo.estado === 'ACTIVO' ? 'bg-success' : 'bg-secondary');
+            badge.textContent = recibo.estado;
+            estado.appendChild(badge);
+            tr.append(
+              celda(recibo.numero_recibo, 'fw-semibold'),
+              celda(fecha(recibo.fecha_hora)),
+              celda(String(id_tupa)),
+              celda(tramite),
+              celda(recibo.observaciones),
+              celda(recibo.nombre),
+              celda(recibo.descripcion, 'small'),
+              celda(String(recibo.estado_iid)),
+              celda(soles.format(recibo.importe_total), 'monto'),
+              estado);
+            tbody.appendChild(tr);
+          }
+          document.getElementById('kpi-total').textContent = filas.length;
+          document.getElementById('kpi-importe').textContent = soles.format(importe);
+          document.getElementById('kpi-personas').textContent = dnis.size;
+          document.getElementById('estado').remove();
+          new simpleDatatables.DataTable('#tabla-recibos', {
+            perPage: 25,
+            perPageSelect: [10, 25, 50, 100],
+            labels: {
+              placeholder: 'Buscar…',
+              perPage: '{select} registros por página',
+              noRows: 'No se encontraron recibos',
+              noResults: 'Ningún recibo coincide con la búsqueda',
+              info: 'Mostrando {start} a {end} de {rows} recibos'
+            }
+          });
+        })
+        .catch(() => {
+          const estado = document.getElementById('estado');
+          estado.className = 'alert alert-danger';
+          estado.textContent = 'No se pudo cargar el listado de recibos.';
+        });
+    })();
+  </script>
+
+</body>
+
+</html>

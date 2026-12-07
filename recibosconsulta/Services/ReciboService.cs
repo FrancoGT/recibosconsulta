@@ -9,4 +9,7 @@ public sealed class ReciboService(IReciboRepository repository)
         var datos = await repository.FindAsync(idTupa, numeroRecibo, cancellationToken);
         return new("true", datos.Count == 0 ? "No se encontraron recibos" : "Se procedio correctamente la consulta", datos, 1);
     }
+
+    public Task<IReadOnlyList<ReciboListado>> ListarAsync(CancellationToken cancellationToken) =>
+        repository.ListAsync(cancellationToken);
 }
