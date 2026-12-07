@@ -18,17 +18,31 @@ public sealed class LocalReciboRepository : IReciboRepository
         [(Tramite.Duplicado, Categoria.BIIC)] = (2695, 25.00m), // Duplicado      - B-IIC
         [(Tramite.Revalidacion, Categoria.BIIB)] = (2709, 30.00m), // Revalidación   - B-IIB
         [(Tramite.Revalidacion, Categoria.BIIC)] = (2709, 30.00m), // Revalidación   - B-IIC
-        // Evaluaciones: códigos y montos ficticios de prueba (un recibo habilita 3 intentos).
-        [(Tramite.EvaluacionTeorica, Categoria.BIIB)] = (2801, 20.00m), // Evaluación teórica  - B-IIB
-        [(Tramite.EvaluacionTeorica, Categoria.BIIC)] = (2801, 20.00m), // Evaluación teórica  - B-IIC
-        [(Tramite.EvaluacionPractica, Categoria.BIIB)] = (2802, 35.00m), // Evaluación práctica - B-IIB
-        [(Tramite.EvaluacionPractica, Categoria.BIIC)] = (2802, 35.00m), // Evaluación práctica - B-IIC
+        // Evaluaciones: usan el MISMO TUPA de la licencia de su categoría (un recibo habilita 3 intentos).
+        [(Tramite.EvaluacionTeorica, Categoria.BIIB)] = (2372, 20.00m), // Evaluación teórica  - B-IIB
+        [(Tramite.EvaluacionTeorica, Categoria.BIIC)] = (3243, 20.00m), // Evaluación teórica  - B-IIC
+        [(Tramite.EvaluacionPractica, Categoria.BIIB)] = (2372, 35.00m), // Evaluación práctica - B-IIB
+        [(Tramite.EvaluacionPractica, Categoria.BIIC)] = (3243, 35.00m), // Evaluación práctica - B-IIC
     };
+
+    private static string NombreTramite(Tramite tramite, Categoria categoria)
+    {
+        string cat = categoria == Categoria.BIIB ? "B-IIB" : "B-IIC";
+        return tramite switch
+        {
+            Tramite.Nueva => $"Licencia nueva {cat}",
+            Tramite.Duplicado => "Duplicado",
+            Tramite.Revalidacion => "Revalidación",
+            Tramite.EvaluacionTeorica => $"Evaluación teórica {cat}",
+            Tramite.EvaluacionPractica => $"Evaluación práctica {cat}",
+            _ => "-",
+        };
+    }
 
     // Intentos que habilita un recibo de evaluación.
     private const int IntentosEvaluacion = 3;
 
-    private static (int Tupa, Recibo Recibo) R(
+    private static (int Tupa, string Nombre, Recibo Recibo) R(
         string numeroRecibo, int anio, int mes, int dia,
         Tramite tramite, Categoria categoria,
         string dni, string nombre, string concepto)
@@ -38,11 +52,11 @@ public sealed class LocalReciboRepository : IReciboRepository
             ? IntentosEvaluacion
             : 1;
         Recibo recibo = new(numeroRecibo, new(anio, mes, dia), dni, monto, cantidad, "ACTIVO", nombre, concepto);
-        return (idTupa, recibo);
+        return (idTupa, NombreTramite(tramite, categoria), recibo);
     }
 
     //    N° recibo   fecha (recepción)  trámite               categoría        DNI         nombre                     concepto (asunto)
-    private static readonly (int Tupa, Recibo Recibo)[] Datos =
+    private static readonly (int Tupa, string Nombre, Recibo Recibo)[] Datos =
     [
         R("9000001", 2026,  1, 15, Tramite.Nueva,        Categoria.BIIB, "74125896", "QUISPE MAMANI CARLOS ALBERTO", "SOLICITUD DE LICENCIA NUEVA CLASE B"), // Exp. 000001001 (asunto ambiguo, se asumió B-IIB)
         R("9000002", 2026,  2,  3, Tramite.Revalidacion, Categoria.BIIB, "70451236", "FLORES HUAMANI MARIA ELENA", "SOLICITUD DE REVALIDACION DE LICENCIA CLASE B-IIB"), // Exp. 000001002
@@ -171,22 +185,12 @@ public sealed class LocalReciboRepository : IReciboRepository
         return Task.FromResult(result);
     }
 
-    private static readonly IReadOnlyDictionary<int, string> NombresTramite = new Dictionary<int, string>
-    {
-        [2372] = "Licencia nueva B-IIB",
-        [3243] = "Licencia nueva B-IIC",
-        [2695] = "Duplicado",
-        [2709] = "Revalidación",
-        [2801] = "Evaluación teórica",
-        [2802] = "Evaluación práctica",
-    };
-
     public Task<IReadOnlyList<ReciboListado>> ListAsync(CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         IReadOnlyList<ReciboListado> result = Datos
             .OrderBy(x => x.Recibo.NumeroRecibo, StringComparer.Ordinal)
-            .Select(x => new ReciboListado(x.Tupa, NombresTramite.GetValueOrDefault(x.Tupa, "-"), x.Recibo))
+            .Select(x => new ReciboListado(x.Tupa, x.Nombre, x.Recibo))
             .ToArray();
         return Task.FromResult(result);
     }
